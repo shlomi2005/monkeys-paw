@@ -1,5 +1,7 @@
 # The Monkey's Paw
 
+[Live app](https://monkeys-paw.shlomicom.workers.dev) · [Demo video](https://youtu.be/-sW2MwrcsAo) · [Built with Kiro for Kiroween 2026](https://kiroween.devpost.com/)
+
 Make a wish. The Paw grants it, exactly.
 
 You write a software requirement. The Paw follows it to the letter and acts out up to five ways it goes wrong. You close each loophole with a rewrite or an EARS clause, and a Judge decides whether it is really closed. When the paw rests, you export `requirements.md` and `properties.md` for Kiro.
@@ -136,6 +138,7 @@ If Google refuses the Worker's location, live wishes answer like a closed gate a
 
 - [wish-engine](.kiro/specs/wish-engine/): grants, curses, bindings, the Judge and the export.
 - [paw-api](.kiro/specs/paw-api/): the HTTP server, rate limit, budget and eval.
+- [paw-edge](.kiro/specs/paw-edge/): the Cloudflare Workers entry: the Worker, the headers it trusts, and the Durable Object that keeps the day's spend.
 - [paw-web](.kiro/specs/paw-web/): the web app.
 - [paw-ink-shader](.kiro/specs/paw-ink-shader/): the ink shader for the paw scene.
 - [paw-power](.kiro/specs/paw-power/): the Kiro power and its MCP server.
@@ -143,8 +146,8 @@ If Google refuses the Worker's location, live wishes answer like a closed gate a
 ## More
 
 - [Web app guide](apps/web/README.md): scripts, tests, screenshot receipts and the bundle budget.
-- [API guide](apps/api/README.md): endpoints, environment variables, the eval, Docker and Railway.
-- [Latest eval report](docs/eval/latest.md): the golden-wish results.
+- [API guide](apps/api/README.md): endpoints, environment variables, the eval and Docker.
+- [First eval run](docs/eval/latest.md), 18 Nov 2026: the first 5 of the 25 golden wishes, run before the prompt fixes. It failed, and it shows the prompts of that day, not the current ones. To run the eval with your own key, set `GEMINI_API_KEY` in the shell as in the quickstart and run `pnpm -C apps/api eval`. It calls Gemini about twice per wish and rewrites that file (see [The eval](apps/api/README.md#the-eval)).
 - [Power guide](powers/monkeys-paw/README.md): how to install and use the Kiro power.
 
 ## Live wishes

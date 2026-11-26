@@ -37,4 +37,4 @@ So for the app: curse n curls digit n in that order (thumb, index, middle, ring,
 The model ships with PBR textures (base colour, normal, metallic-roughness). The final look is the Victorian engraving from `docs/ui-brief.md`: an ink cross-hatching shader that uses the normal map for the hatch direction and density, one blood-red accent.
 
 ## Credits
-Mesh and textures generated with Tripo AI (paid plan, commercial use) from our own concept art, then retopologised to 9,989 quads. Skeleton, weights, clips and audits made in Blender by Shlomicom. Audits on the re-imported file: 0 claw crossings and 0 finger/thumb intersections over 672 animation samples.
+Concept image generated with an OpenAI image model from our own written brief. Mesh and textures generated from that image with Tripo AI (paid plan, commercial use), then retopologised to 9,989 quads. Skeleton, weights, clips and audits made in Blender by Shlomicom. Audits on the re-imported file: 0 claw crossings and 0 finger/thumb intersections over 672 animation samples.

@@ -29,7 +29,7 @@ On Cloudflare Workers, `COUNTRY_HEADER` and `TRUSTED_PROXY_HOPS` are fixed by th
 | `GEMINI_MODEL`               | `gemini-3.6-flash`                                             | Primary model name. The retired name `gemini-3.5-flash` routes to it.          |
 | `GEMINI_MODEL_FALLBACKS`     | `gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite` | Comma-separated models to try on 503, 429 or 404. A 429 whose quota is shared by all models stops the chain. |
 | `GEMINI_TIMEOUT_MS`          | `30000`                                                        | Timeout of one model request.                                                  |
-| `PORT`                       | `8787`                                                         | Port to listen on. Railway sets it.                                            |
+| `PORT`                       | `8787`                                                         | Port to listen on. Most hosts set it.                                          |
 | `PRICE_TABLE_JSON`           | the built-in 1.1.2027 table                                    | Optional JSON object `{"<model id>":{"inputUsdPerMTok":n,"outputUsdPerMTok":n}}` that replaces it. Invalid means the default table and one warning line. |
 | `EXAMPLES_CACHE_PATH`        | `apps/api/examples-cache.json`, found from the package         | Path of the examples cache.                                                    |
 | `CORS_ORIGIN`                | `*` when unset (`.env.example` uses `http://localhost:5173`)   | The origin allowed to call the API. Set it to the web app's exact origin.      |
@@ -168,7 +168,7 @@ The two worst-case figures above are recomputed by `src/budget/worst-case.ts` fr
 
 The per-IP limit needs the client's address. `TRUSTED_PROXY_HOPS` says how many proxies of ours sit in front of the server and append to `x-forwarded-for`. The server splits the header into trimmed, non-empty entries and, with hops of 1 or more and at least that many entries, takes the entry that the outermost trusted proxy saw: `entries[entries.length - hops]`. A client can put anything at the left of the header, so it cannot pick its own key. With hops 0, no header, or fewer entries than hops, the key is the socket address.
 
-Use `1` on Railway, which puts a single proxy in front of the service (to be checked after the deploy). Use `0` when nothing sits in front of the server.
+Use `1` behind one proxy that appends to the header (check how your host does it). Use `0` when nothing sits in front of the server. The Cloudflare edge entry sets its own value.
 
 ## Run locally
 
@@ -206,9 +206,9 @@ docker build -f apps/api/Dockerfile .   # from the repo root
 
 `build` bundles `src/server.ts`, `paw-core` and every npm dependency into the one file `apps/api/dist/server.mjs`, so the runtime needs no `node_modules`. `pnpm -C apps/api start` runs it with `node dist/server.mjs`. The Docker image copies that file and `examples-cache.json`, runs as the `node` user and listens on 8787. The image holds no key and no `.env`.
 
-## Deploy on Railway (steps for the owner, not done)
+## Other Node hosts (Docker)
 
-Nothing is deployed and no account exists yet.
+The live site runs on Cloudflare Workers. To deploy your own, see [Deploy your own (Cloudflare Workers Free)](../../README.md#deploy-your-own-cloudflare-workers-free) in the root README. The Docker image above also runs on a Node host. The steps below are for Railway; they were written before the choice of Cloudflare and were never run.
 
 1. Optional: replace `apps/api/examples-cache.json` with real grants using `pnpm -C apps/api eval --all` (real model calls, about 2 per wish) and commit the new file. The committed cache already holds the three ready rounds of the web app, built by `pnpm -C apps/api examples:ready` with no model call, so `/api/examples` answers 200 without this step.
 2. Create the Gemini key as described in "Running on the free tier": in a Google AI Studio project with no billing account. Leave `GEMINI_TIER` unset (free).
