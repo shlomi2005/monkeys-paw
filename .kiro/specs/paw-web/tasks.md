@@ -372,3 +372,7 @@ Design: A13, A14, "Live gate and ready rounds", "Seal after the Grant"; Requirem
   - Done: ran vitest scripts/dev-api.test.ts (16 tests passed), pnpm -C apps/web typecheck and lint (clean).
 - [x] 61. Root README quickstart, `apps/web/README.md` and `apps/api/README.md`: prerequisites, install, build, two terminals, address, no-key rounds, own key and gate variables, tests. (Req 14.3, 14.4)
   - Done: docs only; ran the same typecheck and lint. The reviewer runs the quickstart.
+
+## Link previews and the tab icon
+
+- [ ] 62. `apps/web/index.html`: the description, Open Graph and `twitter:card` tags and the tab icon link; tests in `src/index-html.test.ts`; the no-third-party-URL check in `src/styles/tokens.test.ts` allows only the `og:image` URL. (Req 15)

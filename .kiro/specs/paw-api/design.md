@@ -2,7 +2,7 @@
 
 ## Architecture
 
-Hono server on Node 24 deployed to Railway. Three layers:
+Hono server on Node 24, also run on Cloudflare Workers by the paw-edge spec, where it is deployed. Three layers:
 
 1. **HTTP routes** — validate input, enforce budget/rate-limit, call paw-core, return JSON.
 2. **GeminiModelClient** — implements `ModelClient` interface, calls Gemini Flash with structured JSON output and timeouts.

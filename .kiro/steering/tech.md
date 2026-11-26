@@ -25,7 +25,7 @@ These choices are binding for every feature. Deviate only by amending this file.
 | Framework          | Hono — lightweight, edge-ready HTTP          |
 | Validation         | zod — every API boundary and every model output |
 | Model               | Google Gemini Flash (server-side key only, never shipped to client) |
-| Deployment         | Railway                                     |
+| Deployment         | Cloudflare Workers Free (paw-edge); the Node server also ships as a Docker image |
 
 The API is the **only** place that calls the model. The client never sees the API key (iron-rules.md §1).
 

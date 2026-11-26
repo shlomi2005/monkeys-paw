@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Paw API is the server side of The Monkey's Paw. It is a Hono server running on Node 24, deployed to Railway.
+The Paw API is the server side of The Monkey's Paw. It is a Hono server that runs on Node 24 and, through the paw-edge spec, on Cloudflare Workers, where it is deployed.
 It is the **only** place that calls the model (iron-rules.md §1): it holds the Gemini API key in an environment
 variable, never ships it to the client, and implements `paw-core`'s `ModelClient` interface. The web client
 calls these endpoints via fetch. The Kiro power (`packages/paw-mcp`, `powers/monkeys-paw`) runs on the user's own
@@ -138,7 +138,7 @@ grants so I can try the app without spending model budget.
 
 ### Requirement 5: Health check (GET /api/health)
 
-**User story:** As an operator, I want a health endpoint so Railway and monitoring can verify the server is up
+**User story:** As an operator, I want a health endpoint so the host and monitoring can verify the server is up
 and see the current budget state.
 
 **Acceptance criteria:**

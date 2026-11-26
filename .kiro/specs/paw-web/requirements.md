@@ -404,3 +404,21 @@ can play the paw without deploying anything.
    rounds, to the export), one's own key and the gate variables for a live local wish, and how to run the tests.
 5. **THE SYSTEM SHALL** test the proxy (paths, header deleted and set, origin check, bad value) and its absence from
    build and preview.
+
+### Requirement 15: Link previews and the tab icon
+
+**User story:** As someone who shares or opens a link to the Paw, I want the preview and the browser tab to show what
+the page is, so that the link does not look blank.
+
+#### Acceptance Criteria
+
+1. **THE SYSTEM SHALL** give `index.html` a `<meta name="description">`, the Open Graph tags `og:type` (`website`),
+   `og:title`, `og:description` and `og:image`, and `twitter:card` (`summary`). The description says in at most 160
+   characters what the Paw does.
+2. **THE SYSTEM SHALL** set `og:image` to the absolute URL of the paw poster on the deployed site,
+   `https://monkeys-paw.shlomicom.workers.dev/paw/paw-poster.jpg`, a file the build already serves. It is the only
+   absolute URL in `index.html`, and the page itself never requests it.
+3. **THE SYSTEM SHALL** link the tab icon to the same served poster, `/paw/paw-poster.jpg` (`image/jpeg`), so the browser
+   does not fall back to `/favicon.ico`. No new binary file is added.
+4. **THE SYSTEM SHALL** test that these tags exist, that the image is a file the build copies, and that `index.html` has
+   no other absolute URL.

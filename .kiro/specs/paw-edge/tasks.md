@@ -27,7 +27,7 @@ read `apps/api/.env`.
 - [x] 6. README section "Deploy your own (Cloudflare Workers Free)" with the owner checks of task 7, and one line in
   the power README that `PAW_API_URL` may be the edge's https URL. (Req 10.2, 11.1)
   Done: root README section and the apps/api row; one sentence in the power README.
-- [ ] 7. Owner task, not an agent task: create the Cloudflare account, `wrangler login`, `wrangler secret put
+- [x] 7. Owner task, not an agent task: create the Cloudflare account, `wrangler login`, `wrangler secret put
   GEMINI_API_KEY`, `wrangler deploy`, then the deployed checks: (1) a real live wish from the deployed site, repeated
   over a day, and from another country's network if possible; (2) forged country in both directions: from an allowed
   country, send a refused code in `x-paw-country` and `cf-ipcountry`, and GET /api/live still says `live: true`; from a
@@ -36,3 +36,4 @@ read `apps/api/.env`.
   (4) an idle wait of a few minutes and a redeploy, then GET /api/health still shows the day's spend; (5) one full call
   from the MCP client with `PAW_API_URL` set to the workers.dev URL; and the items of "Not verifiable without a
   deploy" in the requirements.
+  Done: deployed on 23 Nov 2026 to Cloudflare Workers Free at https://monkeys-paw.shlomicom.workers.dev. Checked then: one real live wish from the deployed site was granted (3 curses), and a forged country (`x-paw-country` and `cf-ipcountry` set to `DE`) with a forged `x-forwarded-for`, sent from an allowed country, left `/api/live` unchanged. Not recorded yet: (1) repeated over a day or from another network, (2) from a refused country, and checks (3) to (5).

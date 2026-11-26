@@ -69,7 +69,7 @@ Vite + React + r3f. Calls `apps/api` for model work; imports pure logic from `pa
 
 ### `apps/api` — the server
 
-Hono on Railway. Holds the Gemini key in env. Implements the `ModelClient` interface that `paw-core` expects. Enforces rate limit and budget before every model call (iron-rules.md §5).
+Hono, on Node and on Cloudflare Workers (`src/edge/`). Holds the Gemini key in env. Implements the `ModelClient` interface that `paw-core` expects. Enforces rate limit and budget before every model call (iron-rules.md §5).
 
 ## Naming Rules
 

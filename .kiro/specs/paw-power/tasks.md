@@ -69,14 +69,15 @@ or `packages/paw-mcp/src` ends with `pnpm -C packages/paw-core build` (so `paw-m
     (`https://agent-plugins.org/schemas/1.0.0/plugin.schema.json` and `.../mcp.schema.json`).
   - 20.11.2026 (c) Not done: installing the power needs the Kiro IDE Powers panel (owner). Kiro's docs do not say whether
     Kiro expands `${PLUGIN_ROOT}` in `mcp.json`; the Agent Plugins spec requires it. Check this first when installing.
-- [ ] 8. Reviewer task, not an agent task, in the Kiro IDE: make the agent save a `requirements.md` and confirm that
-  `paw-reviews-requirements` fires, finds the file that triggered it, and calls `paw_curse` at most 3 times; save
+- [x] 8. Reviewer task, not an agent task, in the Kiro IDE: make the agent save a `requirements.md` and confirm that
+  `paw-reviews-requirements` fires, finds the file that triggered it, and, in local mode, calls `paw_rules` and `paw_check_curses`; save
   `prompts.ts` and confirm `golden-wish-eval` prints `skipped` without a key; save a `.tsx` file in `apps/web/src` and
   confirm `ui-screenshot-receipt` prints `skipped` until paw-web task 42 lands. Record the results and the date here.
   Then decide the open items: the deployed API URL (replace the placeholder in the README and tests), `homepage` and
   `repository` in `plugin.json`. (Req 11, 12, 13, 18.1, 18.2)
   - The hook no longer needs `PAW_API_URL` (it runs in local mode, see task 14), so the first check above is now whether it calls
     `paw_rules` and `paw_check_curses`, not `paw_curse`.
+  Done 24 Nov 2026 in the Kiro IDE: the MCP panel showed `monkeys-paw` "Connected (3 tools)" and the installed power; all 6 specs, 3 hooks, 6 steering files and 5 agents were listed; saving a `requirements.md` fired `paw-reviews-requirements` ("1 hook triggered"), which called `paw_rules` and `paw_check_curses` and returned three loopholes with EARS clauses; the `qa` agent refused `git commit`. The eval and screenshot hooks were listed, not fired; `plugin.json` still has no `homepage` or `repository`.
 
 - [x] 9. `paw-core`: rule constants, the EARS format line, the exports, and the frozen prompt fixture. (Req 22, 16.10)
   1. **Before any refactor**, write `packages/paw-core/tests/fixtures/prompts.frozen.json` by calling the unchanged
@@ -229,7 +230,7 @@ or `packages/paw-mcp/src` ends with `pnpm -C packages/paw-core build` (so `paw-m
   local mode, one "ignored" line with no part of the value, 0 network calls. (c) Remote, a stub API on `127.0.0.1`:
   instructions start "Remote mode.", five tools, and `paw_curse` then `paw_bind` reached the stub (`POST /api/grant`,
   `POST /api/bind`); the network log saw both calls, so the trap works.
-- [ ] 14. Reviewer task, not an agent task, in the Kiro IDE: install the power from the `powers/monkeys-paw` folder with no
+- [x] 14. Reviewer task, not an agent task, in the Kiro IDE: install the power from the `powers/monkeys-paw` folder with no
   `PAW_API_URL` set, and confirm that only the three local tools appear (no `paw_curse`, no `paw_bind`). Make the agent
   save a `requirements.md` under `.kiro/specs/` and confirm that `paw-reviews-requirements` fires, calls `paw_rules` once
   and `paw_check_curses` at most 6 times, edits no file, and that nothing goes to any server (no Paw API call; watch
@@ -237,6 +238,7 @@ or `packages/paw-mcp/src` ends with `pnpm -C packages/paw-core build` (so `paw-m
   Confirm the cost: one agent loop per save. Then run `curse-a-spec` on a spec and check the Judge step (paw_rules `bind`,
   `paw_check_verdict`). Run the `paw` and `judge` agents once each. Record the results and the date here. (Req 11,
   14.4, 14.6, 18.1, 18.2)
+  Done 24 Nov 2026 in the Kiro IDE, with no `PAW_API_URL`: the installed power's server connected with the three local tools, so `${PLUGIN_ROOT}` expands; saving a `requirements.md` under `.kiro/specs/` fired `paw-reviews-requirements` ("1 hook triggered", one agent loop, about 0.65 credits), which called `paw_rules` and `paw_check_curses`, edited no file and returned three loopholes with EARS clauses; the `qa` agent refused `git commit`. Not run in the IDE: a network watch, `curse-a-spec` with the Judge step, and the `paw` and `judge` agents.
 - [x] 15. Age confirmation in remote mode (`packages/paw-mcp/src`, its tests, `powers/monkeys-paw/README.md`, the bundle). Read `PAW_I_AM_18_OR_OLDER` once at start-up with `PAW_API_URL`; exactly `yes` adds `x-paw-adult-confirmed: yes` in `postJson`, only for `paw_curse` and `paw_bind`; map a 403 with the two known codes to the fixed texts of design "API client"; update the comments and tests that say the requests carry only `content-type` and `accept`. Local mode and both `mcp.json` files do not change. README: the variable, the gate, that the user sets it where Kiro starts the server, and that in remote mode wishes go to Gemini where Google may use them and people there may read them; not legal advice, not proof of age. Tests with a fake `fetch` as in Requirement 26.5. Then `pnpm -C packages/paw-core build`, `pnpm -C packages/paw-mcp bundle` and one `pnpm -C packages/paw-mcp vitest run`. Run no `apps/api` test. (Req 26, 5.4, 6.2, D25) Done: `adultConfirmedOf` in `mode.ts`, read once in `index.ts`, header and fixed 403 texts in `api-client.ts`; the bundle is rebuilt; `pnpm -C packages/paw-mcp exec vitest run` passes (20 files, 282 tests).
 
 - [x] 16. Nothing a caller sent reaches a log or an error (`packages/paw-mcp/src`: `api-client.ts`, `tool-bind.ts`, `issue.ts`, `safe-sdk.ts`, `error-class.ts`, `server.ts`, `index.ts`, the `kind` fields; the tests; the bundle). The API's message is repeated only when it is one of its five fixed messages, as our own sentence; the unknown-curse text has no handle; zod text and caller keys never reach a message; the SDK's tool-name, validation and JSON-RPC echoes are closed in `safe-sdk.ts`; a crash writes a fixed code and class. (Req 6.2, 6.3) Done: `pnpm -C packages/paw-core build`, `pnpm -C packages/paw-mcp bundle`, `pnpm -C packages/paw-mcp typecheck` and `pnpm -C packages/paw-mcp exec vitest run` pass (23 files, 315 tests). `errors.test.ts` and `adult.test.ts` changed because they pinned the old echo. The new tests were not run against the old commit; with `hardenServer` switched off by hand, the tool-name and raw JSON-RPC tests failed. Nothing in `apps/api` was run.

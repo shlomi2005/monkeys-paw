@@ -130,13 +130,17 @@ Ordered checklist for implementing the Paw API. References requirements by numbe
 
 - [x] 83. Create `apps/api/Dockerfile` or Railway config (`railway.json`) for Node 24 runtime. (tech.md, Req intro)
 - [ ] 84. Set Railway env vars: `GEMINI_API_KEY`, `CORS_ORIGIN` (web app URL), budget/rate-limit config. (Req 6, 10)
+  Superseded by paw-edge (Cloudflare Workers Free, deployed 23 Nov 2026): Railway was not used.
   Owner: needs the deploy decision (key, billing, Railway account, CORS origin).
 - [ ] 85. Deploy to Railway, verify `/api/health` returns ok in production. (Req 5)
+  Superseded by paw-edge (Cloudflare Workers Free, deployed 23 Nov 2026): Railway was not used.
   Owner: needs the deploy decision (key, billing, Railway account, CORS origin).
   Owner, after the deploy: check how Railway's proxy writes `x-forwarded-for` (how many entries it appends) and set `TRUSTED_PROXY_HOPS` to match. (Req 7.4, task 111)
 - [ ] 86. Test production `/api/grant` with a real wish, verify response. (Req 1)
+  Superseded by paw-edge (Cloudflare Workers Free, deployed 23 Nov 2026): Railway was not used.
   Owner: needs the deploy decision (key, billing, Railway account, CORS origin).
 - [ ] 87. Monitor logs: confirm no wish text, no IP+wish, no secrets appear. (Req 9)
+  Superseded by paw-edge (Cloudflare Workers Free, deployed 23 Nov 2026): Railway was not used.
   Owner: needs the deploy decision (key, billing, Railway account, CORS origin).
 
 ## CI Integration
