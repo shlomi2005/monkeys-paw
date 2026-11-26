@@ -123,7 +123,13 @@ describe('static shell in index.html', () => {
 
   it('leaves #root for React and has no third-party URL', () => {
     expect(indexHtml).toContain('<div id="root"></div>');
-    expect(indexHtml).not.toMatch(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
+    // og:image must be absolute for link previews. It names the site's own origin and the page never fetches it
+    // (Req 15.2). Only that one value is removed; any other absolute URL still fails.
+    const ogImage = /<meta\b[^>]*\bproperty="og:image"[^>]*>/.exec(indexHtml)?.[0] ?? '';
+    const ogUrl = /\bcontent="([^"]*)"/.exec(ogImage)?.[1] ?? '';
+    expect(ogUrl.startsWith('https://monkeys-paw.shlomicom.workers.dev/')).toBe(true);
+    const checked = indexHtml.replace(ogImage, ogImage.replace(`content="${ogUrl}"`, 'content=""'));
+    expect(checked).not.toMatch(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
   });
 });
 

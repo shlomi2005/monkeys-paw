@@ -375,4 +375,5 @@ Design: A13, A14, "Live gate and ready rounds", "Seal after the Grant"; Requirem
 
 ## Link previews and the tab icon
 
-- [ ] 62. `apps/web/index.html`: the description, Open Graph and `twitter:card` tags and the tab icon link; tests in `src/index-html.test.ts`; the no-third-party-URL check in `src/styles/tokens.test.ts` allows only the `og:image` URL. (Req 15)
+- [x] 62. `apps/web/index.html`: the description, Open Graph and `twitter:card` tags and the tab icon link; tests in `src/index-html.test.ts`; the no-third-party-URL check in `src/styles/tokens.test.ts` allows only the `og:image` URL. (Req 15)
+  - Done: edited `apps/web/index.html`, `src/index-html.test.ts` and `src/styles/tokens.test.ts`; ran vitest on index-html, tokens, PawStage and app-layout (4 files, 74 tests passed), then `pnpm -C apps/web typecheck` and `lint` (clean).
