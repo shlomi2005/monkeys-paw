@@ -9,8 +9,10 @@ calls these endpoints via fetch. The Kiro power (`packages/paw-mcp`, `powers/mon
 Kiro agent and calls these endpoints only in its opt-in remote mode; it is covered by the paw-power spec.
 
 **Free tier (owner's decision, 20.11).** The product that stays on the market is the Kiro power, not the website. The
-website is a shop window for judges and visitors. It runs on Gemini's free tier with no billing account, so no bill is
-possible. When the day's free quota ends, the round falls back to the ready examples (Requirement 13).
+website is a shop window for judges and visitors. By default it runs on Gemini's free tier with no billing account, so
+no bill is possible. When the day's free quota ends, the round falls back to the ready examples (Requirement 13). The
+server can also run on the paid tier (`GEMINI_TIER=paid`, a key from a project with billing). `GET /api/live` says which
+tier it runs on, and the page's privacy note follows it (Requirement 14.8, paw-web Requirement 3.9).
 
 Scope of this spec: the HTTP server in `apps/api`, the `GeminiModelClient`, budget and per-IP rate-limit
 enforcement, the cached examples endpoint, CORS, the golden-wish eval script, and the schema changes for
@@ -449,7 +451,10 @@ gate is not legal advice and the confirmation is not proof of age.
 
 Sources (read 2026-11-22): the Gemini API terms (https://ai.google.dev/gemini-api/terms, effective 2026-03-23) and the
 available regions (https://ai.google.dev/gemini-api/docs/available-regions). On unpaid services Google may use content
-to improve its products and human reviewers may read it.
+to improve its products and human reviewers may read it. On paid services Google does not use prompts or responses to
+improve its products, and logs them for a limited time only to detect and prevent violations of its Prohibited Use
+Policy (Gemini API Additional Terms, effective 2026-03-23, https://aistudio.google.com/docs/terms, where the terms URL
+above now redirects).
 
 **Acceptance criteria:**
 
@@ -477,8 +482,12 @@ to improve its products and human reviewers may read it.
    you stand. The examples need no permission."; then `adult_confirmation_required` with "The paw grants live wishes only
    to those who confirm they are 18 or older." A refusal costs 0, reserves nothing, makes no model call and does not
    count against the IP.
-8. **THE SYSTEM SHALL** serve `GET /api/live` and answer 200 `{ "live": boolean }`, `true` only when the country is
-   allowed, plus `"resting": true` when it is allowed and the model cannot be called (mode or budget). It ignores age, sets `cache-control: no-store`, makes no model call and counts nothing.
+8. **THE SYSTEM SHALL** serve `GET /api/live` and answer 200 `{ "live": boolean, "tier": "free" | "paid" }`. `live` is
+   `true` only when the country is allowed, and the body adds `"resting": true` when it is allowed and the model cannot
+   be called (mode or budget). `tier` is `"paid"` only when `GEMINI_TIER` is exactly `paid` (the rule of 14.2), else
+   `"free"`. It is on every answer, whatever the country, and it is the server's setting, not the visitor's: nothing
+   secret. The body has no other field. It ignores age, sets `cache-control: no-store`, makes no model call and counts
+   nothing.
 9. **THE SYSTEM SHALL NOT** gate or change `/api/examples`, `/api/export` and `/api/health`.
 10. **THE SYSTEM SHALL** have `createApp` take the gate config; **WHEN** it is omitted the config is the free tier with
     no country header, so the gate fails closed. `server.ts` reads the environment. The eval CLI is an operator tool, not
@@ -492,6 +501,8 @@ to improve its products and human reviewers may read it.
     names); `US` and `IL` pass; `GB`, `FR`, `CH`, `CN`, an unknown code and no header are refused; a missing
     confirmation is refused; a spoofed other header is ignored; nothing is logged. **FOR ANY** excluded code, with any
     confirmation and any other headers, on the free tier the model gets 0 calls and nothing is reserved or spent.
+    **FOR** `GEMINI_TIER` unset, `free`, `paid`, `PAID` and `paid ` (with a trailing space), `GET /api/live` says
+    `"tier": "paid"` only for `paid`, through the Node app and through the edge entry (paw-edge Requirement 9.3).
 
 ### Requirement 15: Abuse limits
 

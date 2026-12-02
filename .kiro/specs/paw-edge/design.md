@@ -36,7 +36,8 @@ can supply `x-paw-country`.
 
 On the edge `config.ts` fixes the gate header to `x-paw-country` and the trusted hops to 1, and cuts the model chain
 to its first 3 models. The rest (tier, budget, limits, prices, models, timeout, CORS) come from the Worker's `env`
-with the same parsers as Node. A blank key is no key.
+with the same parsers as Node. A blank key is no key. `GET /api/live` reports the tier that `loadGateConfig` read from
+`env.GEMINI_TIER` (Req 9.3).
 
 ## Budget store
 

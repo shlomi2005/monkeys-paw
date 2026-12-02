@@ -146,6 +146,8 @@ budget.
    `PER_IP_LIMIT`, `RATE_WINDOW_MS`, `PRICE_TABLE_JSON`, `GEMINI_MODEL`, `GEMINI_MODEL_FALLBACKS`,
    `GEMINI_TIMEOUT_MS` and `CORS_ORIGIN`.
 2. **THE SYSTEM SHALL** never read them from a file.
+3. **THE SYSTEM SHALL** answer `GET /api/live` with the same `tier` as Node for the same `GEMINI_TIER` (paw-api
+   Requirement 14.8): exactly `paid` gives `"paid"`; unset, `free`, `PAID`, `paid ` and every other value give `"free"`.
 
 ### Requirement 10: The MCP client on workers.dev
 

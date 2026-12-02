@@ -116,10 +116,17 @@ curl/open animations.
 7. **EXAMPLES NOT READY (503):** show the three ready rounds of Requirement 13.7 (no placeholder), allow user wish, no block.
 8. **KEYBOARD:** example cards focusable, Enter to select.
 9. **WISH PRIVACY LINE:** near the wish input, one short note in the page's voice (tone.md: dry, eerie, short). Unless
-   live wishes are outside (Requirement 13.6), its text is "Wishes and clauses go to Google's Gemini. Google may use them
-   to improve its products, and people there may read them. Keep personal details out." The text is a constant in
-   `api-messages.ts`, tied to the wish input with `aria-describedby` (together with the message's id when a message
-   shows). It is at least 1rem, meets AA contrast and changes no layout beyond its own line.
+   live wishes are outside (Requirement 13.6), its text follows the tier that `GET /api/live` reports (Requirement
+   13.1, paw-api Requirement 14.8). **ONLY WHEN** the live answer says `"tier": "paid"`, it is the paid note: "Wishes
+   and clauses go to Google's Gemini on a paid plan. Google does not use them to improve its products and keeps them
+   for a limited time only to catch misuse. Keep personal details out." In every other case (no `tier`, `"free"`, any
+   other value, an error, a timeout, an older server, and before the answer arrives) it is the free note, the stricter
+   one: "Wishes and clauses go to Google's Gemini. Google may use them to improve its products, and people there may
+   read them. Keep personal details out." Both texts are constants in `api-messages.ts`, with the source of each tier's
+   terms (Gemini API Additional Terms, effective 23 March 2026, https://aistudio.google.com/docs/terms). The note is
+   tied to the wish input with `aria-describedby` (together with the message's id when a message shows). It is at least
+   1rem, meets AA contrast and changes no layout beyond its own rows; with either text the seal still ends within the
+   first screen at the phone sizes of Requirement 13.10.
 
 ### Requirement 4: Curse circles and binding card
 
@@ -348,7 +355,9 @@ or proof of age.
 
 1. **LIVE STATE:** held in memory only: `unknown`, `open` or `outside`. On mount the client calls `GET /api/live`:
    `false` gives outside, `true` gives open, a failure gives unknown (the server still decides). A
-   `live_region_unavailable` refusal sets outside, and a later probe never undoes it.
+   `live_region_unavailable` refusal sets outside, and a later probe never undoes it. The answer's `tier` is held in
+   memory too: `paid` only after a successful answer that says exactly `"tier": "paid"`, `free` otherwise (Requirement
+   3.9).
 2. **18+ CHECKBOX:** unless outside, the wish line has an unticked native checkbox labelled exactly "I am 18 or older",
    a target of at least 48 px, `autocomplete="off"`. It lives in React or session memory only (no storage, no cookie, no
    URL): unticked again after a reload, kept through Rewrite. Tab order: wish, context, checkbox, seal, examples.

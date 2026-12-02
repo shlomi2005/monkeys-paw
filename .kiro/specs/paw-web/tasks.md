@@ -377,3 +377,8 @@ Design: A13, A14, "Live gate and ready rounds", "Seal after the Grant"; Requirem
 
 - [x] 62. `apps/web/index.html`: the description, Open Graph and `twitter:card` tags and the tab icon link; tests in `src/index-html.test.ts`; the no-third-party-URL check in `src/styles/tokens.test.ts` allows only the `og:image` URL. (Req 15)
   - Done: edited `apps/web/index.html`, `src/index-html.test.ts` and `src/styles/tokens.test.ts`; ran vitest on index-html, tokens, PawStage and app-layout (4 files, 74 tests passed), then `pnpm -C apps/web typecheck` and `lint` (clean).
+
+## The privacy note follows the tier
+
+- [ ] 63. `src/api/api-messages.ts` (the paid note; the comment above the notes covers both tiers and cites the terms page and its date), `src/api/api-client.ts` (`tier` in the strict live schema), `src/state/use-paw-session.ts` (`tier` in memory), `src/App.tsx` and `src/components/WishLine.tsx`. Unit tests: the paid note only on `tier: "paid"`; the free note with no `tier`, `"free"`, another value, an error, a timeout and before the answer; the outside note and examples-only play as before. The e2e stub can set the tier; e2e tests check both notes, and that the seal still ends within the first screen with the paid note at 390x844, 360x740 and 375x667. (Req 3.9, 13.1)
+- [ ] 64. `apps/web/README.md`: one sentence that the note under the wish line follows the `tier` of `GET /api/live`. (Req 3.9)

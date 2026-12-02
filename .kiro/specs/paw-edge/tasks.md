@@ -37,3 +37,4 @@ read `apps/api/.env`.
   from the MCP client with `PAW_API_URL` set to the workers.dev URL; and the items of "Not verifiable without a
   deploy" in the requirements.
   Done: deployed on 23 Nov 2026 to Cloudflare Workers Free at https://monkeys-paw.shlomicom.workers.dev. Checked then: one real live wish from the deployed site was granted (3 curses), and a forged country (`x-paw-country` and `cf-ipcountry` set to `DE`) with a forged `x-forwarded-for`, sent from an allowed country, left `/api/live` unchanged. Not recorded yet: (1) repeated over a day or from another network, (2) from a refused country, and checks (3) to (5).
+- [ ] 8. Tests in `apps/api/tests/edge.test.ts`: `GET /api/live` through the edge entry says `"tier": "paid"` only for `GEMINI_TIER` exactly `paid`; unset, `free`, `PAID` and `paid ` give `"free"`. Agents run no `apps/api` test in the repository. (Req 9.3)
