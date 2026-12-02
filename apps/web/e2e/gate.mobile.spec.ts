@@ -97,3 +97,14 @@ test('(f) the seal ends on the first screen at 375x667 with reduced motion', asy
   await expect(paw.adultBox).toBeVisible();
   expect(await sealBottom(paw)).toBeLessThanOrEqual(667);
 });
+
+test('(f) the seal ends on the first screen at 375x667 with reduced motion and the paid note', async ({ paw }) => {
+  const { page } = paw;
+  paw.stub.behavior.tier = 'paid';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await paw.open();
+  await expect(paw.adultBox).toBeVisible();
+  await expect(page.locator('[data-wish-line]')).toContainText(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
+  expect(await sealBottom(paw)).toBeLessThanOrEqual(667);
+});

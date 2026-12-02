@@ -77,10 +77,21 @@
   min-width: 0;
 }
 
-/* Reduced motion adds an engraved line ("Finger curled.") under the state text: reserve its room for good. */
+/* Reduced motion adds an engraved line ("Finger curled.") under the state text: reserve its room from 768 px for good, on a phone only with a Grant (see below). */
 @media (prefers-reduced-motion: reduce) {
   .layout {
     --cue-h: 1.5rem;
+  }
+}
+
+/*
+ * On a phone (under 768 px) the cue shows only with a Grant, and the Grant is already the phone's one layout shift
+ * (result first), so the room is kept only then. Before a Grant the seal keeps its place: at 375x667 it ends on the
+ * first screen with either privacy note (paw-web Req 3.9, 13.10). From 768 px the room stays, so a Grant moves nothing.
+ */
+@media (prefers-reduced-motion: reduce) and (max-width: 767.98px) {
+  .layout:not([data-result-first]) {
+    --cue-h: 0rem;
   }
 }
 

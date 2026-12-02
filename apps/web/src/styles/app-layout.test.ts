@@ -94,7 +94,11 @@ describe('App layout: mobile grid, result first (a phone with a Grant, data-resu
   it('only exists inside the phone media query, and never for the desktop layout', () => {
     const resultFirstRules = rules.filter((rule) => rule.selector.includes('data-result-first'));
     expect(resultFirstRules.length).toBeGreaterThan(0);
-    for (const rule of resultFirstRules) expect(rule.media, rule.selector).toBe(PHONE);
+    for (const rule of resultFirstRules) {
+      expect(rule.media, rule.selector).not.toBeNull();
+      expect(rule.media, rule.selector).toContain(PHONE);
+      expect(rule.media, rule.selector).not.toContain('min-width');
+    }
   });
 
   it('does not touch the desktop grid areas', () => {
@@ -271,5 +275,28 @@ describe('the poster medallion size', () => {
       }
     }
     expect(declarationsFor(critical, ':root', MOBILE)['--ring-ry']).toBe(declarationsFor(tokens, ':root', MOBILE)['--ring-ry']);
+  });
+});
+
+describe('App layout: the reduced-motion cue line', () => {
+  const all = parseCss(appCss);
+  const cueH = (selector: string, hasMedia: (media: string) => boolean) =>
+    all.filter((rule) => rule.selector === selector && rule.media !== null && hasMedia(rule.media) && '--cue-h' in rule.declarations);
+
+  it('reserves 1.5rem under reduced motion with no width limit, so from 768 px a Grant moves nothing', () => {
+    const found = cueH('.layout', (media) => media.includes('prefers-reduced-motion: reduce') && !/width/.test(media));
+    expect(found).toHaveLength(1);
+    expect(found[0]?.declarations['--cue-h']).toBe('1.5rem');
+  });
+
+  it('drops the room to 0rem on a phone before a Grant, and never under a min-width query', () => {
+    const found = cueH(
+      '.layout:not([data-result-first])',
+      (media) => media.includes('prefers-reduced-motion: reduce') && media.includes('max-width: 767.98px'),
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0]?.declarations['--cue-h']).toBe('0rem');
+    const wide = all.filter((rule) => rule.media?.includes('min-width') && rule.declarations['--cue-h'] === '0rem');
+    expect(wide).toEqual([]);
   });
 });

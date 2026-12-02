@@ -769,3 +769,33 @@ test('the sound toggle covers no card and no button when the page is scrolled to
   expect(ended.checked, 'controls checked at the end').toBeGreaterThanOrEqual(14);
   expect(ended.covered, 'at the end').toEqual([]);
 });
+
+// Reduced motion on a phone (paw-web design.md, "Text cues"): the cue line has no room before the Grant. After it, the
+// line sits under the state text and above the stamp, and nothing overlaps it.
+test('reduced motion at 390x844: no cue room before the Grant, and after it the cue line sits under the state text, above the stamp, and overlaps nothing', async ({
+  paw,
+}) => {
+  test.setTimeout(90_000);
+  const { page } = paw;
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await paw.open();
+  const cue = page.locator('[data-paw-finger-cue]');
+  await expect(cue).toHaveCount(0);
+  const idleWish = await rectOf(page, '[data-wish-line]');
+  expect(idleWish.y0, 'the wish line starts on the first screen').toBeLessThan(844);
+
+  await paw.makeWish();
+  await paw.expectCurled(5);
+  await expect(paw.stamp).toHaveText('Granted.');
+  await expect(cue).toHaveText('Finger curled.');
+  await page.evaluate(() => document.fonts.ready);
+  const stateText = await rectOf(page, '[data-paw-state-text]');
+  const cueRect = await rectOf(page, '[data-paw-finger-cue]');
+  const stamp = await stampRect(page);
+  const narration = await rectOf(page, '[data-narration]');
+  expect(cueRect.y0, 'the cue is under the state text').toBeGreaterThanOrEqual(stateText.y1 - 0.5);
+  expect(stamp.y0, 'the stamp is under the cue').toBeGreaterThanOrEqual(cueRect.y1 - 0.5);
+  expect(overlaps(cueRect, stamp), 'the cue and the stamp overlap').toBe(false);
+  expect(overlaps(cueRect, narration), 'the cue and the narration overlap').toBe(false);
+});
