@@ -586,7 +586,7 @@ describe('GET /api/live (Req 14.8)', () => {
     const res = await get(app, { 'x-test-country': 'US' });
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(await res.json()).toEqual({ live: true });
+    expect(await res.json()).toEqual({ live: true, tier: 'free' });
   });
 
   it('answers {live: false} for GB, a missing header, junk, and an unset or omitted config', async () => {
@@ -595,27 +595,72 @@ describe('GET /api/live (Req 14.8)', () => {
     for (const headers of cases) {
       const res = await get(app, headers);
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ live: false });
+      expect(await res.json()).toEqual({ live: false, tier: 'free' });
     }
-    for (const config of [undefined, { tier: 'free' } as GateConfig, { tier: 'paid', countryHeader: 'no good' } as GateConfig]) {
+    const configs: Array<[GateConfig | undefined, 'free' | 'paid']> = [
+      [undefined, 'free'],
+      [{ tier: 'free' } as GateConfig, 'free'],
+      [{ tier: 'paid', countryHeader: 'no good' } as GateConfig, 'paid'],
+    ];
+    for (const [config, tier] of configs) {
       const res = await get(build(config).app, { 'x-test-country': 'US' });
-      expect(await res.json()).toEqual({ live: false });
+      expect(await res.json()).toEqual({ live: false, tier });
     }
   });
 
   it('follows the tier', async () => {
-    expect(await (await get(build(PAID).app, { 'x-test-country': 'FR' })).json()).toEqual({ live: true });
-    expect(await (await get(build(FREE).app, { 'x-test-country': 'FR' })).json()).toEqual({ live: false });
+    expect(await (await get(build(PAID).app, { 'x-test-country': 'FR' })).json()).toEqual({ live: true, tier: 'paid' });
+    expect(await (await get(build(FREE).app, { 'x-test-country': 'FR' })).json()).toEqual({ live: false, tier: 'free' });
   });
 
   it('tells resting from mode and budget, calls no model and counts nothing', async () => {
     const model = new FakeMeteredModel({ available: false, answer });
     const { app } = build(FREE, { model, budget: { dailyBudgetCents: 0, perIpLimit: 1 } });
     for (let i = 0; i < 5; i++) {
-      expect(await (await get(app, { 'x-test-country': 'US' })).json()).toEqual({ live: true, resting: true });
+      expect(await (await get(app, { 'x-test-country': 'US' })).json()).toEqual({ live: true, resting: true, tier: 'free' });
     }
     expect(model.calls).toBe(0);
     await expectNothingSpentOrReserved(app);
+  });
+
+  it('carries the tier of GEMINI_TIER: only the exact value paid is paid (Req 14.8)', async () => {
+    for (const value of [undefined, 'free', 'paid', 'PAID', 'paid '] as const) {
+      const { app } = build(loadGateConfig({ GEMINI_TIER: value, COUNTRY_HEADER: 'x-test-country' }));
+      const tier = value === 'paid' ? 'paid' : 'free';
+      expect(await (await get(app, { 'x-test-country': 'US' })).json(), String(value)).toEqual({ live: true, tier });
+      expect(await (await get(app, { 'x-test-country': 'GB' })).json(), String(value)).toEqual({
+        live: value === 'paid',
+        tier,
+      });
+    }
+  });
+
+  it('never takes the tier from the visitor', async () => {
+    const forged = (tier: string) => ({
+      'x-test-country': 'US',
+      'x-paw-tier': tier,
+      'x-gemini-tier': tier,
+      tier,
+    });
+    expect(await (await get(build(FREE).app, forged('paid'))).json()).toEqual({ live: true, tier: 'free' });
+    expect(await (await get(build(PAID).app, forged('free'))).json()).toEqual({ live: true, tier: 'paid' });
+  });
+
+  it('property: tier is paid exactly when GEMINI_TIER is paid, and the keys are only live, tier and resting', async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.oneof(fc.string(), fc.constantFrom('paid', 'PAID', 'paid ', ' paid', 'Paid', '')),
+        async (s) => {
+          const { app } = build(loadGateConfig({ GEMINI_TIER: s, COUNTRY_HEADER: 'x-test-country' }));
+          for (const country of ['US', 'GB']) {
+            const body = (await (await get(app, { 'x-test-country': country })).json()) as Record<string, unknown>;
+            expect(body.tier).toBe(s === 'paid' ? 'paid' : 'free');
+            for (const key of Object.keys(body)) expect(['live', 'tier', 'resting']).toContain(key);
+          }
+        },
+      ),
+      { numRuns: 100 },
+    );
   });
 
   it('does not use up the IP limit', async () => {

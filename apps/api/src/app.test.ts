@@ -809,7 +809,7 @@ describe('health, live and grant agree on whether a live wish can start (paw-api
     // The start ceiling of the default chain is about 8.38 cents, so 191.98 + 8.38 passes 200.
     const { app, fetchMock } = startApp(191.98);
     expect((await health(app)).mode).toBe('examples-only');
-    expect(await live(app)).toEqual({ live: true, resting: true });
+    expect(await live(app)).toEqual({ live: true, resting: true, tier: 'free' });
     const res = await post(app, '/api/grant', grantBody);
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ message: RESTING });
@@ -819,7 +819,7 @@ describe('health, live and grant agree on whether a live wish can start (paw-api
   it('just under the threshold: normal, live without resting, the first call of a grant is reserved', async () => {
     const { app, fetchMock } = startApp(191.6); // 191.6 + 8.38 is 199.98
     expect((await health(app)).mode).toBe('normal');
-    expect(await live(app)).toEqual({ live: true });
+    expect(await live(app)).toEqual({ live: true, tier: 'free' });
     await post(app, '/api/grant', grantBody);
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(1);
   });

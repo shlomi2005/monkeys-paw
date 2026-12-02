@@ -286,7 +286,7 @@ describe('the rate-window timer', () => {
 describe('forged headers through the entry', () => {
   it('an allowed cf.country stays allowed against forged refused codes', async () => {
     const h = harness();
-    expect(await live(h, { cf: { country: 'IL' }, headers: FORGED_REFUSED })).toEqual({ live: true });
+    expect(await live(h, { cf: { country: 'IL' }, headers: FORGED_REFUSED })).toEqual({ live: true, tier: 'free' });
     const response = await grant(h, { cf: { country: 'IL' }, headers: { ...FORGED_REFUSED, ...ADULT } });
     expect(response.status).not.toBe(403);
     expect(h.fetchMock).toHaveBeenCalled();
@@ -303,7 +303,7 @@ describe('forged headers through the entry', () => {
     it(`${label} with forged US stays refused: 403 and no model fetch`, async () => {
       const h = harness();
       const call = label === 'missing cf' ? { headers: FORGED_US } : { cf, headers: FORGED_US };
-      expect(await live(h, call)).toEqual({ live: false });
+      expect(await live(h, call)).toEqual({ live: false, tier: 'free' });
       const response = await grant(h, { ...call, headers: { ...FORGED_US, ...ADULT } });
       expect(response.status).toBe(403);
       expect(((await response.json()) as { code: string }).code).toBe('live_region_unavailable');
@@ -316,7 +316,7 @@ describe('forged headers through the entry', () => {
   it('CF-Worker with cf.country US is refused', async () => {
     const h = harness();
     const headers = { 'CF-Worker': 'someone.example', ...FORGED_US };
-    expect(await live(h, { cf: { country: 'US' }, headers })).toEqual({ live: false });
+    expect(await live(h, { cf: { country: 'US' }, headers })).toEqual({ live: false, tier: 'free' });
     const response = await grant(h, { cf: { country: 'US' }, headers: { ...headers, ...ADULT } });
     expect(response.status).toBe(403);
     expect(h.fetchMock).not.toHaveBeenCalled();
@@ -351,6 +351,26 @@ describe('forged headers through the entry', () => {
       ),
       { numRuns: 40 },
     );
+  });
+});
+
+describe('the tier on /api/live (paw-edge Req 9.3)', () => {
+  for (const value of [undefined, 'free', 'paid', 'PAID', 'paid '] as const) {
+    it(`GEMINI_TIER ${JSON.stringify(value)} gives the same tier as Node`, async () => {
+      const h = harness(value === undefined ? {} : { GEMINI_TIER: value });
+      const tier = value === 'paid' ? 'paid' : 'free';
+      expect(await live(h, { cf: { country: 'US' } })).toEqual({ live: true, tier });
+      expect(await live(h, { cf: { country: 'FR' } })).toEqual({ live: value === 'paid', tier });
+      expect(h.fetchMock).not.toHaveBeenCalled();
+    });
+  }
+
+  it('a forged x-paw-tier header on a free env leaves the tier free, with no model fetch', async () => {
+    const h = harness({ GEMINI_TIER: 'free' });
+    const headers = { 'x-paw-tier': 'paid', 'x-gemini-tier': 'paid', tier: 'paid' };
+    expect(await live(h, { cf: { country: 'US' }, headers })).toEqual({ live: true, tier: 'free' });
+    expect(await live(h, { cf: { country: 'FR' }, headers })).toEqual({ live: false, tier: 'free' });
+    expect(h.fetchMock).not.toHaveBeenCalled();
   });
 });
 
