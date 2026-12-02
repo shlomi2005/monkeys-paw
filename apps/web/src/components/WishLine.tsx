@@ -11,7 +11,9 @@ import {
   PAW_STIRS_MESSAGE,
   SEAL_USED_MESSAGE,
   WISH_SENT_TO_GEMINI_MESSAGE,
+  WISH_SENT_TO_GEMINI_PAID_MESSAGE,
 } from '../api/api-messages';
+import type { GeminiTier } from '../api/api-client';
 import type { Notice, SubmitOutcome } from '../state/use-paw-session';
 import { cx } from './class-names';
 import styles from './WishLine.module.css';
@@ -36,6 +38,8 @@ export interface WishLineProps {
   readonly notice: Notice | null;
   /** Live wishes are outside (Req 13.6): no checkbox, and the outside note replaces the privacy note. */
   readonly outside: boolean;
+  /** The Gemini tier from `GET /api/live` (Req 3.9): the paid note only for `paid`. Omitted is `free`. */
+  readonly tier?: GeminiTier;
   /** The 18+ tick (Req 13.2). */
   readonly adultConfirmed: boolean;
   readonly onAdultChange: (value: boolean) => void;
@@ -52,6 +56,7 @@ export function WishLine({
   granting,
   notice,
   outside,
+  tier = 'free',
   adultConfirmed,
   onAdultChange,
   sealed,
@@ -136,9 +141,14 @@ export function WishLine({
         onChange={(event) => onTextChange(event.target.value)}
       />
 
-      {/* Where the wish goes (Req 3.9). Not focusable. The wish input is described by it, after the message. */}
+      {/* Where the wish goes (Req 3.9): the outside note when live wishes are outside, else the paid note when the
+          server says `paid`, else the free note. Not focusable. The wish input is described by it, after the message. */}
       <p id={noteId} className={styles.note}>
-        {outside ? OUTSIDE_NOTE_MESSAGE : WISH_SENT_TO_GEMINI_MESSAGE}
+        {outside
+          ? OUTSIDE_NOTE_MESSAGE
+          : tier === 'paid'
+            ? WISH_SENT_TO_GEMINI_PAID_MESSAGE
+            : WISH_SENT_TO_GEMINI_MESSAGE}
       </p>
 
       <div className={styles.contextRow}>

@@ -40,6 +40,19 @@ describe('api-messages lines', () => {
     expect(line).not.toMatch(/\b(awesome|oops|unfortunately|successfully|AI|model|prompt)\b/i);
   });
 
+  it('says the same for a paid plan, short and in the page\'s voice (Req 3.9, tone.md)', () => {
+    const line = messages.WISH_SENT_TO_GEMINI_PAID_MESSAGE;
+    expect(line).toBe(
+      "Wishes and clauses go to Google's Gemini on a paid plan. Google does not use them to improve its products and keeps them for a limited time only to catch misuse. Keep personal details out.",
+    );
+    expect(line.split(/(?<=\.)\s+/)).toHaveLength(3); // three short sentences
+    expect(line).not.toMatch(/[!]|\p{Extended_Pictographic}/u);
+    expect(line).not.toMatch(/\b(awesome|oops|unfortunately|successfully|AI|model|prompt)\b/i);
+    expect(line.endsWith('Keep personal details out.')).toBe(true);
+    expect(messages.WISH_SENT_TO_GEMINI_MESSAGE.endsWith('Keep personal details out.')).toBe(true);
+    expect(line).not.toBe(messages.WISH_SENT_TO_GEMINI_MESSAGE);
+  });
+
   it('keeps every line within the 200 character limit', () => {
     for (const value of Object.values(messages)) {
       if (typeof value === 'string') expect(value.length).toBeLessThanOrEqual(200);

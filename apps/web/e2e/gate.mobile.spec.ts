@@ -2,6 +2,7 @@
 // file, plus the first-screen check, the 48 px box, the tap and the sideways scroll.
 
 import { confirmationScreen, expectOutsideScreen, inertSeal, outsideScreen, regionRefusal, sealBottom } from './support/gate';
+import { WISH_SENT_TO_GEMINI_PAID_MESSAGE } from '../src/api/api-messages';
 import { expect, test } from './support/test';
 
 const SIZES = [
@@ -58,6 +59,19 @@ for (const size of SIZES) {
     await paw.adultTarget.tap();
     await expect(paw.adultBox).not.toBeChecked();
 
+    const [scrollWidth, clientWidth] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(clientWidth);
+  });
+
+  test(`(d) open screen with the paid note at ${size.width}x${size.height}: the note shows, the seal ends on the first screen, no sideways scroll`, async ({ paw }) => {
+    const { page } = paw;
+    paw.stub.behavior.tier = 'paid';
+    await page.setViewportSize(size);
+    await paw.open();
+    await expect(paw.adultBox).toBeVisible();
+    await expect(page.locator('[data-wish-line]')).toContainText(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
+
+    expect(await sealBottom(paw), `the seal ends within the first ${size.height} px`).toBeLessThanOrEqual(size.height);
     const [scrollWidth, clientWidth] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(clientWidth);
   });

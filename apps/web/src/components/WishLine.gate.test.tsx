@@ -9,6 +9,7 @@ import {
   OUTSIDE_NOTE_MESSAGE,
   SEAL_USED_MESSAGE,
   WISH_SENT_TO_GEMINI_MESSAGE,
+  WISH_SENT_TO_GEMINI_PAID_MESSAGE,
 } from '../api/api-messages';
 import { declarationsFor, parseCss, readText } from '../styles/css-test-support';
 import type { WishLineProps } from './WishLine';
@@ -113,6 +114,32 @@ describe('the outside screen', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByText(OUTSIDE_NOTE_MESSAGE).tagName).toBe('P');
     expect(screen.queryByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeNull();
+  });
+});
+
+describe('the privacy note follows the tier (Req 3.9)', () => {
+  it('shows the paid note only for tier paid', () => {
+    setup({ tier: 'paid' });
+    expect(screen.getByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE).tagName).toBe('P');
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeNull();
+  });
+
+  it.each([['an omitted tier', undefined], ['tier free', 'free' as const]])('shows the free note for %s', (_title, tier) => {
+    setup(tier === undefined ? {} : { tier });
+    expect(screen.getByText(WISH_SENT_TO_GEMINI_MESSAGE).tagName).toBe('P');
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE)).toBeNull();
+  });
+
+  it('shows the outside note and neither privacy note when outside, even with tier paid', () => {
+    setup({ outside: true, tier: 'paid' });
+    expect(screen.getByText(OUTSIDE_NOTE_MESSAGE).tagName).toBe('P');
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE)).toBeNull();
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeNull();
+  });
+
+  it('keeps the wish input described by the note, whose text is the paid note', () => {
+    setup({ tier: 'paid' });
+    expect(describedBy(wish())).toBe(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
   });
 });
 

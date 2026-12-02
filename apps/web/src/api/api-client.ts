@@ -64,7 +64,7 @@ export interface ExportRequest {
 export interface ApiClient {
   getExamples(signal?: AbortSignal): Promise<ApiResult<ExampleEntry[]>>;
   /** `GET /api/live`: does the server grant live wishes here (paw-web Req 13.1)? 5 s timeout. */
-  getLive(signal?: AbortSignal): Promise<ApiResult<{ live: boolean; resting?: boolean }>>;
+  getLive(signal?: AbortSignal): Promise<ApiResult<{ live: boolean; resting?: boolean; tier?: GeminiTier }>>;
   /** `adult` is the real state of the 18+ checkbox. The header `X-Paw-Adult-Confirmed: yes` is sent only when it is true. */
   postGrant(wish: GrantRequest, signal?: AbortSignal, adult?: boolean): Promise<ApiResult<{ wish: Wish; grant: Grant }>>;
   postBind(req: BindRequest, signal?: AbortSignal, adult?: boolean): Promise<ApiResult<{ grant: Grant; verdict: Verdict }>>;
@@ -108,8 +108,13 @@ const fail = (
   error: status === undefined ? { kind, message } : { kind, status, message },
 });
 
+/** The Gemini tier the server runs on, as `GET /api/live` reports it (paw-web Req 3.9). */
+export type GeminiTier = 'free' | 'paid';
+
 /** The whole body of `GET /api/live`, and nothing else. */
-const LiveResponseSchema = z.object({ live: z.boolean(), resting: z.boolean().optional() }).strict();
+const LiveResponseSchema = z
+  .object({ live: z.boolean(), resting: z.boolean().optional(), tier: z.enum(['free', 'paid']).optional() })
+  .strict();
 
 /** The `code` of an error body, when the body is JSON with a string `code`. */
 function codeOf(text: string | undefined): string | undefined {
@@ -278,7 +283,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   return {
     getExamples: (signal) => call<ExampleEntry[]>('examples', undefined, signal),
-    getLive: (signal) => call<{ live: boolean; resting?: boolean }>('live', undefined, signal),
+    getLive: (signal) => call<{ live: boolean; resting?: boolean; tier?: GeminiTier }>('live', undefined, signal),
     postGrant: (wish, signal, adult) =>
       call<{ wish: Wish; grant: Grant }>(
         'grant',

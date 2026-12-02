@@ -435,3 +435,54 @@ describe('the ready rounds stand in for the examples', () => {
     expect(texts).not.toContain(EXAMPLE_NOTE_MESSAGE);
   });
 });
+
+describe('the tier (Req 3.9, 13.1)', () => {
+  type LiveAnswer = Awaited<ReturnType<FakeApi['getLive']>>;
+
+  /** A session whose probe has answered `answer`. */
+  async function probed(answer: LiveAnswer): Promise<Rig> {
+    const api = fakeApi();
+    api.getLive.mockResolvedValue(answer);
+    const r = rig(api, { adult: false });
+    r.session.start();
+    await settle();
+    return r;
+  }
+
+  it('is free before the probe answers', () => {
+    const api = fakeApi();
+    api.getLive.mockReturnValue(deferred<never>().promise);
+    const r = rig(api);
+    r.session.start();
+    expect(snap(r).tier).toBe('free');
+    expect(snap(r).live).toBe('unknown');
+  });
+
+  it('is paid after a successful answer that says paid', async () => {
+    const r = await probed(ok({ live: true, tier: 'paid' }));
+    expect(snap(r).tier).toBe('paid');
+    expect(snap(r).live).toBe('open');
+  });
+
+  it.each([
+    ['no tier', ok({ live: true })],
+    ['tier free', ok({ live: true, tier: 'free' as const })],
+    ['a network failure', failure('network', 'The line to the paw is cut.')],
+    ['a timeout', failure('timeout', 'The paw is slow to answer.')],
+  ])('is free after %s', async (_title, answer) => {
+    const r = await probed(answer);
+    expect(snap(r).tier).toBe('free');
+  });
+
+  it('is paid when live wishes are outside, and the outside note wins in the component', async () => {
+    const r = await probed(ok({ live: false, tier: 'paid' }));
+    expect(snap(r).live).toBe('outside');
+    expect(snap(r).tier).toBe('paid');
+  });
+
+  it('is paid in examples-only play', async () => {
+    const r = await probed(ok({ live: true, resting: true, tier: 'paid' }));
+    expect(snap(r).examplesOnly).toBe(true);
+    expect(snap(r).tier).toBe('paid');
+  });
+});

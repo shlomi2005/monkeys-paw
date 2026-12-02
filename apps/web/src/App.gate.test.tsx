@@ -11,6 +11,8 @@ import {
   NO_LIVE_WISH_MESSAGE,
   OUTSIDE_NOTE_MESSAGE,
   SEAL_USED_MESSAGE,
+  WISH_SENT_TO_GEMINI_MESSAGE,
+  WISH_SENT_TO_GEMINI_PAID_MESSAGE,
 } from './api/api-messages';
 import { SAMPLE_WISH_TEXT, sampleGrant, sampleSpecExport, sampleWish } from './api/api-test-support';
 import { App } from './App';
@@ -246,5 +248,54 @@ describe('the example note', () => {
     fireEvent.click(seal());
     await waitFor(() => expect(api.postGrant).toHaveBeenCalledTimes(1));
     expect(document.querySelector('[data-example-note]')).toBeNull();
+  });
+});
+
+describe('the privacy note follows the tier (Req 3.9)', () => {
+  type LiveAnswer = Awaited<ReturnType<FakeApi['getLive']>>;
+
+  function apiAnswering(answer: LiveAnswer): FakeApi {
+    const api = newApi();
+    api.getLive.mockImplementation(() => Promise.resolve(answer));
+    return api;
+  }
+
+  it('shows the paid note, and not the free one, when the server says paid', async () => {
+    renderApp(apiAnswering(ok({ live: true, tier: 'paid' })));
+    expect(await screen.findByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE)).toBeTruthy();
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeNull();
+  });
+
+  it.each([
+    ['no tier', ok({ live: true })],
+    ['tier free', ok({ live: true, tier: 'free' as const })],
+    ['a network failure', failure('network', 'The line to the paw is cut.')],
+    ['a timeout', failure('timeout', 'The paw is slow to answer.')],
+  ])('shows the free note, and not the paid one, for %s', async (_title, answer) => {
+    const api = apiAnswering(answer);
+    renderApp(api);
+    // The free note shows before the answer too, so wait until the probe has answered and the page has settled.
+    await waitFor(() => expect(api.getLive).toHaveBeenCalled());
+    await act(async () => {
+      await Promise.all(api.getLive.mock.results.map((result) => result.value));
+    });
+    await screen.findByRole('button', { name: /^Example\./ });
+    expect(screen.getByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeTruthy();
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE)).toBeNull();
+  });
+
+  it('shows the paid note while the ready rounds play in examples-only mode', async () => {
+    const api = apiAnswering(ok({ live: true, resting: true, tier: 'paid' }));
+    renderApp(api);
+    expect(await screen.findByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE)).toBeTruthy();
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeNull();
+    expect(await screen.findByRole('button', { name: roundName(0) })).toBeTruthy();
+  });
+
+  it('shows the outside note and neither privacy note when live wishes are outside', async () => {
+    renderApp(apiAnswering(ok({ live: false, tier: 'paid' })));
+    expect(await screen.findByText(OUTSIDE_NOTE_MESSAGE)).toBeTruthy();
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_PAID_MESSAGE)).toBeNull();
+    expect(screen.queryByText(WISH_SENT_TO_GEMINI_MESSAGE)).toBeNull();
   });
 });

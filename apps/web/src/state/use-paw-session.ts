@@ -8,7 +8,7 @@
 import type { Grant } from 'paw-core';
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { defaultApiClient } from '../api/api-client';
-import type { ApiClient } from '../api/api-client';
+import type { ApiClient, GeminiTier } from '../api/api-client';
 import type { ApiError, ApiResult } from '../api/api-errors';
 import {
   CLAUSE_AS_WRITTEN_MESSAGE,
@@ -104,6 +104,8 @@ export interface PawSnapshot {
   readonly liveSeq: number;
   /** `GET /api/live` and refusals (Req 13.1). Memory only. */
   readonly live: LiveState;
+  /** The Gemini tier the server reported (Req 3.9, 13.1): `free` until a successful `GET /api/live` says `paid`. Memory only. */
+  readonly tier: GeminiTier;
   /** The 18+ tick (Req 13.2). Memory only, kept through Rewrite. */
   readonly adultConfirmed: boolean;
   /** The example whose round is being replayed from memory (no grant, no bind), until Rewrite. Null otherwise. */
@@ -121,6 +123,8 @@ export interface PawSession {
   readonly grantedSeq: number;
   readonly liveSeq: number;
   readonly live: LiveState;
+  /** The Gemini tier the server reported (Req 3.9, 13.1): `free` until a successful `GET /api/live` says `paid`. Memory only. */
+  readonly tier: GeminiTier;
   readonly adultConfirmed: boolean;
   readonly replayed: ExampleEntry | null;
   /** The checkbox. Ignored unless the machine is idle. */
@@ -211,6 +215,7 @@ export function createPawSession(options: PawSessionOptions): PawSessionRunner {
   let stored: ExamplesState = { kind: 'loading' };
   let examples: ExamplesState = stored;
   let live: LiveState = 'unknown';
+  let tier: GeminiTier = 'free';
   let adultConfirmed = false;
   let replayed: ExampleEntry | null = null;
   let notice: NoticeOf = null;
@@ -223,7 +228,7 @@ export function createPawSession(options: PawSessionOptions): PawSessionRunner {
 
   let viewCtx = ctx;
   let view = selectView(ctx);
-  let snapshot: PawSnapshot = { ctx, view, examples, notice, examplesOnly, liveText, grantedSeq, liveSeq, live, adultConfirmed, replayed };
+  let snapshot: PawSnapshot = { ctx, view, examples, notice, examplesOnly, liveText, grantedSeq, liveSeq, live, tier, adultConfirmed, replayed };
   const listeners = new Set<() => void>();
 
   let grantController: AbortController | null = null;
@@ -250,7 +255,7 @@ export function createPawSession(options: PawSessionOptions): PawSessionRunner {
       (stored.kind === 'ready' && stored.entries.length === 0)
         ? READY_EXAMPLES
         : stored;
-    snapshot = { ctx, view, examples, notice, examplesOnly, liveText, grantedSeq, liveSeq, live, adultConfirmed, replayed };
+    snapshot = { ctx, view, examples, notice, examplesOnly, liveText, grantedSeq, liveSeq, live, tier, adultConfirmed, replayed };
     for (const listener of [...listeners]) listener();
   }
 
@@ -356,6 +361,7 @@ export function createPawSession(options: PawSessionOptions): PawSessionRunner {
     liveProbed = true;
     // A failure leaves `unknown`: the server still decides. `outside` is sticky, so a late `true` changes nothing.
     if (result.ok) {
+      tier = result.value.tier === 'paid' ? 'paid' : 'free';
       if (result.value.resting === true) examplesOnly = true;
       if (!result.value.live) becomeOutside();
       else if (live === 'unknown') live = 'open';

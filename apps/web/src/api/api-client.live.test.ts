@@ -37,7 +37,26 @@ describe('getLive', () => {
     expect(headersOf(calls[0]?.init ?? {})['X-Paw-Adult-Confirmed']).toBeUndefined();
   });
 
-  it.each([{ live: 'yes' }, { live: true, extra: 1 }, {}, [], 'true', null])('rejects the body %j', async (body) => {
+  it.each([
+    { live: true, tier: 'paid' },
+    { live: false, tier: 'free' },
+    { live: true, resting: true, tier: 'paid' },
+  ])('returns the tier as given in %j', async (body) => {
+    const { client } = setup(() => jsonResponse(200, body));
+    expect(await client.getLive()).toEqual({ ok: true, value: body });
+  });
+
+  it.each([
+    { live: 'yes' },
+    { live: true, extra: 1 },
+    { live: true, tier: 'PAID' },
+    { live: true, tier: 1 },
+    { live: true, tier: 'paid', extra: 1 },
+    {},
+    [],
+    'true',
+    null,
+  ])('rejects the body %j', async (body) => {
     const { client } = setup(() => jsonResponse(200, body));
     const result = await client.getLive();
     expect(result.ok).toBe(false);

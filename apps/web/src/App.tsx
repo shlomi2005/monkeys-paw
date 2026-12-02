@@ -55,6 +55,7 @@ export function App() {
     liveSeq,
     grantedSeq,
     live,
+    tier,
     adultConfirmed,
     replayed,
     setAdultConfirmed,
@@ -213,6 +214,7 @@ export function App() {
               granting={ctx.phase === 'granting'}
               notice={notice}
               outside={live === 'outside'}
+              tier={tier}
               adultConfirmed={adultConfirmed}
               onAdultChange={setAdultConfirmed}
               sealed={sealed}

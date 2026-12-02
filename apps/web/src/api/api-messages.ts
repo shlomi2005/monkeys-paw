@@ -50,11 +50,20 @@ export const JUDGE_RESTING_MESSAGE = 'The Judge is resting too.';
 export const EMPTY_WISH_MESSAGE = 'The paw waits for a wish. Write one first.';
 
 /**
- * The note under the wish line (paw-web Req 3.9). The website runs on Gemini's free tier, where Google may use
- * what it receives, so the page says where a wish and a clause go. Shown unless live wishes are outside.
+ * The notes under the wish line (paw-web Req 3.9). The server runs on Gemini's free or paid tier, and `GET /api/live`
+ * says which. Google's terms differ (Gemini API Additional Terms, effective 23 March 2026,
+ * https://aistudio.google.com/docs/terms): on unpaid services Google uses what it receives to improve its products and
+ * human reviewers may read it; on paid services it does not use prompts or responses to improve its products and logs
+ * them for a limited time, only to detect and prevent violations of its Prohibited Use Policy. The page shows the paid
+ * note only when the live answer says `tier: "paid"`. No tier, `free`, an error, a timeout or an older server keep this
+ * free note, the stricter one. Neither shows while live wishes are outside.
  */
 export const WISH_SENT_TO_GEMINI_MESSAGE =
   "Wishes and clauses go to Google's Gemini. Google may use them to improve its products, and people there may read them. Keep personal details out.";
+
+/** The note when `GET /api/live` says `tier: "paid"` (Req 3.9). */
+export const WISH_SENT_TO_GEMINI_PAID_MESSAGE =
+  "Wishes and clauses go to Google's Gemini on a paid plan. Google does not use them to improve its products and keeps them for a limited time only to catch misuse. Keep personal details out.";
 
 /** The note that replaces the privacy note when live wishes are outside (Req 13.6). It is also announced once. */
 export const OUTSIDE_NOTE_MESSAGE =

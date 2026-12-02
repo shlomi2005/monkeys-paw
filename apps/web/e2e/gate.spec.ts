@@ -2,6 +2,7 @@
 // box, the outside screen with its ready rounds, the seal after the Grant and the region refusal.
 
 import { confirmationScreen, expectNoSeriousIssues, inertSeal, outsideScreen, regionRefusal } from './support/gate';
+import { WISH_SENT_TO_GEMINI_MESSAGE, WISH_SENT_TO_GEMINI_PAID_MESSAGE } from '../src/api/api-messages';
 import { expect, test } from './support/test';
 
 test('(a) the confirmation screen: the tick, the alert, the header and a reload', async ({ paw }) => {
@@ -32,6 +33,38 @@ test('a failed probe leaves the confirmation screen, and the server still decide
   await expect(paw.adultBox).toBeVisible();
   await paw.makeWish();
   await expect(paw.stamp).toHaveText('Granted.');
+});
+
+test('the privacy note follows the tier: the free note unless the server says paid (Req 3.9)', async ({ paw }) => {
+  const line = paw.page.locator('[data-wish-line]');
+  /** Opens the page and waits until the probe has asked and the page has no request left. */
+  async function openAndProbe(): Promise<void> {
+    const before = paw.stub.to('live').length;
+    await paw.open();
+    await expect.poll(() => paw.stub.to('live').length).toBeGreaterThan(before);
+    await paw.page.waitForLoadState('networkidle');
+  }
+
+  // No `tier` in the answer, as from an older server.
+  await openAndProbe();
+  await expect(line).toContainText(WISH_SENT_TO_GEMINI_MESSAGE);
+  await expect(line).not.toContainText(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
+
+  paw.stub.behavior.tier = 'free';
+  await openAndProbe();
+  await expect(line).toContainText(WISH_SENT_TO_GEMINI_MESSAGE);
+  await expect(line).not.toContainText(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
+
+  paw.stub.behavior.tier = 'paid';
+  await openAndProbe();
+  await expect(line).toContainText(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
+  await expect(line).not.toContainText(WISH_SENT_TO_GEMINI_MESSAGE);
+
+  // A failed probe keeps the stricter free note, whatever tier the server would have said.
+  paw.stub.behavior.live = null;
+  await openAndProbe();
+  await expect(line).toContainText(WISH_SENT_TO_GEMINI_MESSAGE);
+  await expect(line).not.toContainText(WISH_SENT_TO_GEMINI_PAID_MESSAGE);
 });
 
 test('the 18+ box shares the "for…" row from 768 to 1023 px, adds no height and never scrolls sideways, also at 200% zoom', async ({ paw }) => {
