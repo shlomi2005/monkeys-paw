@@ -113,7 +113,8 @@ Ordered checklist for implementing the Paw API. References requirements by numbe
 - [x] 71. Write `apps/api/src/eval/script.test.ts`: test type coverage calculation (mock expectedTypes fully covered → 1.0). (Req 12.3)
 - [x] 72. Implement `apps/api/src/eval/script.ts`: load `docs/golden-wishes.json`, create `GeminiModelClient`, loop over 25 wishes, call `grantWish`, judge each curse in quality mode, compute scores, write `docs/eval/latest.md` and `examples-cache.json`. Exit 0 if specificity ≥ threshold, else exit 1. (Req 12)
 - [x] 73. Add `eval` script to `apps/api/package.json`: `"eval": "tsx src/eval/script.ts"`. (Req 12)
-- [ ] 74. Run `pnpm eval` locally with real API key, verify `latest.md` and `examples-cache.json` are written. (Req 12.4, 12.5)
+- [x] 74. Run `pnpm eval` locally with real API key, verify `latest.md` and `examples-cache.json` are written. (Req 12.4, 12.5)
+  Done 2 Dec 2026 (04:52 UTC) by the owner, on a clean copy of f2fbe16 with the live site's key: all 25 golden wishes, PASS, specificity 100.0%, type coverage 84.0%, 52 model calls. Its report is `docs/eval/latest.md`; the first run (18 Nov 2026) is `docs/eval/2026-11-18-first-run.md`.
 - [ ] 75. Verify eval script fails (exit 1) when specificity < 0.80 by temporarily lowering threshold. (Req 12.6)
 
 ## Property-Based Tests
