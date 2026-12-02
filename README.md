@@ -152,7 +152,7 @@ If Google refuses the Worker's location, live wishes answer like a closed gate a
 
 ## Live wishes
 
-Live wishes call Google's Gemini API, so they follow Google's [terms](https://ai.google.dev/gemini-api/terms) and [available regions](https://ai.google.dev/gemini-api/docs/available-regions). The server grants them only where the free tier is allowed and only after the visitor confirms they are 18 or older. On unpaid services Google may use and read what is sent. Elsewhere the built-in ready examples play the round. The rules, the settings and the limits of this check are in [Who may make live wishes](apps/api/README.md#who-may-make-live-wishes).
+Live wishes call Google's Gemini API, so they follow Google's [terms](https://ai.google.dev/gemini-api/terms) and [available regions](https://ai.google.dev/gemini-api/docs/available-regions). The server grants them only in the regions its Gemini tier allows (on the free tier, the default, not in the EEA, Switzerland or the UK) and only after the visitor confirms they are 18 or older. On the free tier Google may use what is sent to improve its products, and people there may read it. On the paid tier (`GEMINI_TIER=paid`) Google does not use it to improve its products and keeps it for a limited time only to catch misuse. `GET /api/live` says which tier the server runs on, and the note under the wish line follows it. Elsewhere the built-in ready examples play the round. The rules, the settings and the limits of this check are in [Who may make live wishes](apps/api/README.md#who-may-make-live-wishes).
 
 ## Licence
 

@@ -94,7 +94,7 @@ The app keeps one item in the browser: `localStorage["pawSoundEnabled"]`, the so
 `sessionStorage`, and the URL never carries the wish. An end-to-end test (`e2e/privacy.spec.ts`) checks this.
 ## Live wishes and ready rounds
 
-The page asks `GET /api/live` once. Where live wishes are offered, a live wish needs the unticked "I am 18 or older"
+The page asks `GET /api/live` once. The note under the wish line follows the `tier` of that answer: the paid note (Google does not use the wish to improve its products and keeps it for a limited time only to catch misuse) only when it says `"tier": "paid"`, else the free note (Google may use and read it). Where live wishes are offered, a live wish needs the unticked "I am 18 or older"
 box, kept in memory only and sent as the `X-Paw-Adult-Confirmed` header. It is not proof of age. Where they are not,
 the box is gone and the example row shows three ready rounds (`src/state/ready-rounds.ts`): written in advance, no model,
 no `/api/grant` or `/api/bind`, each with its clauses and verdicts, ready to export. They also stand in when `/api/examples` fails or is empty, or when `/api/live` says `resting`. A note says so on screen and in the export.

@@ -7,7 +7,7 @@ Spec: [`.kiro/specs/paw-api`](../../.kiro/specs/paw-api/).
 ## Endpoints
 
 - `GET /api/health`: reports the mode (`normal` or `examples-only`) and the remaining daily budget.
-- `GET /api/live`: answers `{ "live": true }` when the visitor's country may make live wishes, else `{ "live": false }`. When it is allowed but the paw rests (no key, or the daily budget is spent) the answer also has `"resting": true`. It never calls the model and counts nothing. See "Who may make live wishes".
+- `GET /api/live`: answers `{ "live": true, "tier": "free" }` when the visitor's country may make live wishes, else `"live": false`. `tier` is `"paid"` when `GEMINI_TIER` is exactly `paid`, else `"free"`, on every answer, so the web app shows the matching privacy note. When it is allowed but the paw rests (no key, or the daily budget is spent) the answer also has `"resting": true`. It never calls the model and counts nothing. See "Who may make live wishes".
 - `POST /api/grant`: takes a wish and returns a grant with up to five curses. Calls the model, so it is gated: 403 unless the country is allowed and `X-Paw-Adult-Confirmed: yes` is sent. `wish.text` is at most 500 characters after trim and `wish.context` at most 200, else 400 and no model call.
 - `POST /api/bind`: takes a curse and an amendment and returns the Judge's verdict. Calls the model, so it is gated like `grant`. `clause` is at most 1000 characters after trim and every `loophole` at most 1000, else 400 and no model call.
 - `POST /api/export`: turns a grant into `requirements.md` and `properties.md`. No model call.
@@ -45,7 +45,7 @@ Every model call goes through the guard. Before the call it reserves a ceiling: 
 
 ## Running on the free tier
 
-The website runs on Gemini's free tier. No bill is possible if the key comes from a project with no billing account.
+The website runs on Gemini's free tier by default (`GEMINI_TIER` unset). No bill is possible if the key comes from a project with no billing account. It can also run on the paid tier (`GEMINI_TIER=paid`, a key from a project with billing); then `GET /api/live` says `"tier": "paid"` and the note under the wish line gives the paid terms (see "Who may make live wishes").
 
 1. In [Google AI Studio](https://aistudio.google.com/), create the key in a project that has no billing account.
 2. Set it as `GEMINI_API_KEY`.
@@ -71,7 +71,7 @@ The rules come from Google's terms, read on 2026-11-22:
 - [Gemini API terms](https://ai.google.dev/gemini-api/terms), effective 2026-03-23.
 - [Available regions](https://ai.google.dev/gemini-api/docs/available-regions).
 
-On unpaid services Google may use the content it receives to improve its products, and human reviewers may read it. A wish sent on the free tier is such content. The free tier is for the available regions, outside the EEA, Switzerland and the United Kingdom, and not for people under 18.
+On unpaid services Google may use the content it receives to improve its products, and human reviewers may read it. A wish sent on the free tier is such content. On paid services Google does not use prompts or responses to improve its products, and logs them for a limited time only to detect and prevent violations of its Prohibited Use Policy ([Gemini API Additional Terms](https://aistudio.google.com/docs/terms), effective 2026-03-23; the terms link above redirects there). A wish sent with `GEMINI_TIER=paid` and a key from a billed project is such content. The web app's note under the wish line follows the `tier` of `GET /api/live`. The free tier is for the available regions, outside the EEA, Switzerland and the United Kingdom, and not for people under 18.
 
 | `GEMINI_TIER` | Allowed countries |
 |---------------|-------------------|
@@ -243,4 +243,4 @@ Without the secret (a fork, for example) the eval is skipped and the check passe
 - The key is read from the environment on the server and never sent to a client.
 - The server sets no cookies.
 - The visitor's country is read from one header for one decision and is never stored, logged or echoed. The age confirmation is a header that is checked and dropped.
-- On the free tier the wish text goes to Google, which may use and read it (see "Who may make live wishes").
+- The wish text goes to Google. On the free tier Google may use and read it; on the paid tier Google does not use it to improve its products and keeps it for a limited time only to catch misuse (see "Who may make live wishes").
