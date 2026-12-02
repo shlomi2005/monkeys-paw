@@ -125,8 +125,8 @@ curl/open animations.
    read them. Keep personal details out." Both texts are constants in `api-messages.ts`, with the source of each tier's
    terms (Gemini API Additional Terms, effective 23 March 2026, https://aistudio.google.com/docs/terms). The note is
    tied to the wish input with `aria-describedby` (together with the message's id when a message shows). It is at least
-   1rem, meets AA contrast and changes no layout beyond its own rows; with either text the seal still ends within the
-   first screen at the phone sizes of Requirement 13.10.
+   1rem, meets AA contrast and changes no layout beyond its own rows; with either text, with or without reduced
+   motion, the seal still ends within the first screen at the phone sizes of Requirement 13.10.
 
 ### Requirement 4: Curse circles and binding card
 

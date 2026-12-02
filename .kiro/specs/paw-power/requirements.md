@@ -21,8 +21,8 @@ the Paw API, and the API calls Gemini on our money. That does not scale. So the 
 - **Remote mode (opt-in).** Setting `PAW_API_URL` to a usable URL adds the tools `paw_curse` and `paw_bind`, which call a
   Paw API that the user runs. This is the old behaviour, unchanged.
 
-The Paw API (`apps/api`) and its code are not changed by this spec. The website stays as a shop window and runs on
-Gemini's free tier (see the paw-api spec).
+The Paw API (`apps/api`) and its code are not changed by this spec. The website stays as a shop window. Its Gemini
+tier is its operator's setting (`GEMINI_TIER`, free by default; see the paw-api spec).
 
 **Scope:**
 
@@ -593,8 +593,12 @@ for themselves that they are 18 or older. The confirmation is not proof of age a
    SHALL** return an `isError` result with a fixed text, not the server's. Region: live wishes are not offered from here,
    and the three local tools still work. Adult: only the user can confirm, they set `PAW_I_AM_18_OR_OLDER=yes` themselves
    and restart the server, and the agent must not set it for them. Any other 403 follows Requirement 6.2 and 6.3.
-4. **THE SYSTEM SHALL** say in the power README the variable, the gate, and that in remote mode wishes go to Gemini,
-   where Google may use them and people there may read them.
+4. **THE SYSTEM SHALL** say in the power README the variable, the gate, and that in remote mode wishes go to Gemini on
+   the tier the API's operator sets (`GEMINI_TIER`): on the free tier Google may use them to improve its products and
+   people there may read them; on the paid tier Google does not use them to improve its products and keeps them for a
+   limited time only to catch misuse (Gemini API Additional Terms, effective 2026-03-23,
+   https://aistudio.google.com/docs/terms). Unless the user knows the API's tier, the free tier's terms, the stricter
+   case, are the ones to assume.
 5. **THE SYSTEM SHALL** test, with a fake `fetch`: the header is absent for unset, `Yes`, ` yes`, `true` and empty, and
    present for `yes`; no local tool sends it; both 403 texts; the value of the variable and the response body are never
    logged. The committed bundle is rebuilt and `bundle-fresh.test.ts` stays green.

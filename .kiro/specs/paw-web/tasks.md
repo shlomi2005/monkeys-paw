@@ -384,3 +384,7 @@ Design: A13, A14, "Live gate and ready rounds", "Seal after the Grant"; Requirem
   - Done: edited `apps/web/src/api/api-messages.ts`, `api-client.ts`, `src/state/use-paw-session.ts`, `src/App.tsx` and `src/components/WishLine.tsx`; wrote the unit tests (`api-messages.test.ts`, `api-client.live.test.ts`, `use-paw-session.gate.test.ts`, `WishLine.gate.test.tsx`, `App.gate.test.tsx`) and the e2e tests (`e2e/support/stub-api.ts`, `e2e/gate.spec.ts`, `e2e/gate.mobile.spec.ts`); `pnpm -C apps/web typecheck` and `lint` pass. The unit and e2e tests are written and not run by the agent (the reviewer runs them in a clean copy).
 - [x] 64. `apps/web/README.md`: one sentence that the note under the wish line follows the `tier` of `GET /api/live`. (Req 3.9)
   - Done: one sentence in "Live wishes and ready rounds" of `apps/web/README.md`. Docs only.
+
+## Reduced motion on a small phone
+
+- [ ] 65. `src/App.module.css`: under reduced motion on a phone (under 768 px), `--cue-h` is 1.5rem only on `.layout[data-result-first]` and 0 before a Grant; from 768 px it stays 1.5rem for good. `src/styles/app-layout.test.ts`: the phone rule is in the stylesheet. e2e: in `e2e/gate.mobile.spec.ts` test (f) gets a twin with the paid note (375×667, reduced motion), the free one stays; a phone test under reduced motion at 390×844 checks that after the Grant the cue line shows under the state text, above the stamp, and overlaps nothing. (Req 3.9, 13.10; design "Text cues")

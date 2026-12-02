@@ -997,7 +997,11 @@ O open" (Req 6.8, 8.4), so the live region does not repeat it. Messages are set 
   smoke, curtain breathing, ray pulse and example-card glow animations.
 - **Text cues:** under reduced motion `PawStateText` adds a second engraved line after each change of the curled count:
   "Finger curled." after a curl, "Finger open." after an open. It stays until the next change and is cleared by a
-  rewrite. Without reduced motion nothing extra is shown. `App.module.css` reserves the line's height (`--cue-h`).
+  rewrite. Without reduced motion nothing extra is shown. `App.module.css` reserves the line's height (`--cue-h`):
+  from 768 px for good, so a Grant arriving moves nothing there; on a phone (under 768 px) only while a Grant exists
+  (`.layout[data-result-first]`), because the cue shows only then and the Grant is already the phone's one layout
+  shift. So before a Grant the seal keeps its place, and at 375×667 it ends within the first screen with either
+  privacy note (Req 3.9, 13.10).
 - **Tests:** `styles/reduced-motion-css.test.ts` reads every `*.module.css` and `tokens.css` as text and fails on any
   `animation` or `transition` that neither uses the `--dur-*` tokens nor has a reduced-motion rule for its selector.
 - **3D scene:** `use-reduced-motion.ts` reads the same media query, and `SessionProvider` dispatches
